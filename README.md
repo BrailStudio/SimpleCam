@@ -1,147 +1,204 @@
 <div align="center">
 
-<img src="ui/logo.png" width="140" alt="SimpleCam logo" />
+<img src="ui/logo.png" width="120" alt="SimpleCam logo" />
 
-# SimpleCam
+# SimpleCam 2.0
 
-**Ultra lightweight screen recorder for Windows.**
-Record a full display or a single window, from 144p up to 4K, to MP4.
+**Simple, lightweight, portable screen recorder for Windows.**
+One `.exe`. No installer. Black, minimal, with a theme switcher.
 
-Built with Rust + [Tauri 2](https://tauri.app) and the Windows Graphics Capture API.
+Rust + [Tauri 2](https://tauri.app) + Windows Graphics Capture
 
 </div>
 
 ---
 
-## Features
+## Download and run
 
-- **Full screen or single window** capture with a one-click switch
-- **Pick any attached display** (multi-monitor supported) or any open window
-- **144p to 4K** output: 144p, 240p, 360p, 480p, 720p, 1080p, 1440p, 2160p (aspect ratio is preserved)
-- **15 / 24 / 30 / 60 / 120 fps**
-- **H.264** (most compatible) or **HEVC / H.265** (smaller files)
-- **Quality presets** (Low / Medium / High) or a **custom bitrate** (0.5 to 100 Mbps)
-- **Global hotkey: F9** to start and stop, even when SimpleCam is in the background
-- **Countdown** before recording (off / 3 / 5 / 10 seconds)
-- Cursor on/off, yellow capture border on/off, minimize while recording, keep on top
-- System tray icon (Show / Quit)
-- Settings are remembered between launches
-- Hardware-accelerated encoding through Media Foundation, so CPU use stays low
-- **Install and uninstall wizards** (NSIS setup `.exe` and `.msi`)
+1. Open **Releases** (or the latest **Actions** run, artifact `SimpleCam-portable`).
+2. Download **`SimpleCam.exe`** and double-click it. Nothing is installed.
+
+To remove it, delete `SimpleCam.exe` and the `SimpleCam_data` folder next to it. Your recordings (`Videos\SimpleCam`) are never touched.
+Windows SmartScreen may warn because the exe is not code-signed: **More info, then Run anyway**.
+
+## Features (91)
+
+**Capture**
+1. Capture a whole monitor
+2. Pick any attached display
+3. Capture a single window
+4. Capture the window you are using, with one shortcut
+5. Drag-to-select region
+6. Region by exact X / Y / W / H
+7. Quick region sizes (640x360 to 1920x1080)
+8. Saved, named regions
+9. Show or hide the mouse cursor
+10. Show or hide the recording border
+11. PNG screenshots of a monitor, window or region
+
+**Video**
+12. 144p to 4K, or original size
+13. 5 to 120 fps
+14. H.264 / AVC
+15. H.265 / HEVC
+16. Low / Medium / High quality
+17. Custom bitrate
+18. Six built-in profiles (Tiny, Lecture, Standard, Tutorial, Gaming, Ultra 4K)
+19. Your own saved profiles
+20. Constant frame rate
+21. Smooth scaling
+
+**Audio**
+22. System sound
+23. Microphone
+24. Microphone device picker
+25. Separate volume for mic and system
+26. Live mute for the mic
+27. Live mute for system sound
+28. AAC bitrate choice (96 to 192 kbit/s)
+29. Live level meter
+
+**Overlay**
+30. Date and time stamp
+31. Caption text
+32. Recording timer
+33. Four positions
+34. Three sizes
+
+**Control**
+35. Pause and resume
+36. Six editable global shortcuts
+37. Countdown (3 / 5 / 10 s)
+38. Minimize while recording
+39. Keep on top
+40. Tray icon with menu
+41. Close button hides to tray
+42. Single instance
+43. Command-line recording
+44. Confirmation before exiting while recording
+45. Start and stop sounds
+
+**Output**
+46. Auto-stop after N seconds
+47. Auto-stop at N megabytes
+48. One-click time limits
+49. File name templates
+50. Daily subfolders
+51. Safe saving (recorded to a temp file, renamed when finished)
+52. Play when finished
+53. Open the recordings folder
+
+**Library**
+54. Recordings and screenshots in one list
+55. Play
+56. Show in folder
+57. Rename
+58. Delete with confirmation
+59. Copy path
+60. Search, filter and sort
+61. File count and total size
+
+**Look and feel**
+62. Black, minimal interface
+63. Theme switcher with 8 dark themes (OLED Pitch Black, Monochrome Noir, Black & Gold Luxury, Void Black & Neon, Material Neutral Dark, Midnight Slate, Nord Cool Muted, Moody Earth & Jewel), plus Light and Follow system
+64. Accent color (presets and custom)
+65. UI size 90 to 125 percent
+66. Toast notifications
+67. Settings search
+
+**Maintenance**
+68. Copy and import settings
+69. Reset to defaults
+70. Log file, one click to open
+71. Crash log
+72. Copy system info
+73. Update check (opens the Releases page)
+74. Portable data folder
+75. Settings saved automatically
+
+**Effects and overlays**
+76. Cursor highlight
+77. Mouse click rings (left and right button)
+78. Region follows the cursor (auto-pan)
+79. Pressed-keys overlay
+80. Webcam overlay
+81. Webcam position, size and mirror
+82. Image watermark (PNG)
+83. Watermark position, size and opacity
+
+**Audio and performance**
+84. FLAC audio (experimental)
+85. Multi-threaded scaling for 1440p and 4K output
+
+**Automation and system**
+86. Scheduled start (in N minutes, or at a set time)
+87. Auto-split long recordings into parts
+88. Free disk space display
+89. Low-disk auto-stop
+90. Start with Windows
+91. Start minimized to the tray (`--minimized`)
+
+## Shortcuts (editable in Settings)
+
+| Action | Default |
+| --- | --- |
+| Capture monitor | `Ctrl+F9` |
+| Capture window (the app you are using) | `Ctrl+Alt+F9` |
+| Capture region (drag, then recording starts) | `Ctrl+Shift+F9` |
+| Pause / resume | `Ctrl+F10` |
+| Screenshot | `Ctrl+F8` |
+| Mute / unmute mic | `Ctrl+F7` |
+
+Press a capture shortcut again to stop.
+
+## Command line
+
+```
+SimpleCam.exe --record monitor --seconds 30
+SimpleCam.exe --record window
+SimpleCam.exe --screenshot
+```
+
+File names use a template: `{date}`, `{time}`, `{mode}`, `{res}`, `{fps}`.
+
+## Change the logo
+
+Replace `app-icon.png` (1024x1024, rounded square) and `ui/logo.png` (transparent background), then run `npm run icons` and rebuild.
 
 ## Requirements
 
-- Windows 10 version 1903 or newer, or Windows 11
-- WebView2 runtime (preinstalled on Windows 11; the installer downloads it on Windows 10 if missing)
+Windows 10 (1903+) or Windows 11, 64-bit. The WebView2 runtime is built into Windows 11; on Windows 10 install it from Microsoft if the window stays blank.
 
-## Install
+## Build
 
-1. Go to the **Releases** page of this repository and download:
-   - `SimpleCam_x.y.z_x64-setup.exe` (recommended, wizard installer), or
-   - `SimpleCam_x.y.z_x64_en-US.msi` (for managed / enterprise installs)
-2. Run the installer. The wizard walks you through:
-   - language selection
-   - license agreement
-   - install scope: **just for me** (no admin needed) or **all users**
-   - install folder and Start Menu folder
-   - optional desktop shortcut and launch-on-finish
-3. Windows SmartScreen may warn that the app is from an unknown publisher, because the installer is not code-signed. Choose **More info, then Run anyway**.
-
-## Uninstall
-
-Any of these works:
-
-- **Settings > Apps > Installed apps > SimpleCam > Uninstall**
-- **Start Menu > SimpleCam > Uninstall**
-- Re-run the setup `.exe` and choose uninstall
-
-The uninstall wizard offers a checkbox to **also delete app data** (saved settings). Your recorded videos are never touched.
-
-## Usage
-
-1. Choose **Full screen** or **Single window**.
-2. Pick the display or window, then resolution, frame rate, codec and quality.
-3. Press **Start recording** (or **F9**).
-4. Press **Stop recording** (or **F9** again). The MP4 is saved to the folder shown in **Save to** (default `Videos\SimpleCam`).
-
-Notes:
-
-- The window dropdown has a refresh button; use it after opening new apps.
-- If the source resolution is smaller than the chosen output, the video is upscaled.
-- Window capture records that window only, even if other windows cover it.
-- Bitrate presets use about 0.09 bits per pixel per frame at Medium (Low is 0.5x, High is 1.8x, HEVC is 0.65x).
-
-## Build from source
-
-Prerequisites: [Rust](https://rustup.rs) (stable, MSVC toolchain), [Node.js](https://nodejs.org) 18+, and the Visual Studio C++ Build Tools.
+Needs [Rust](https://rustup.rs) (MSVC), [Node.js](https://nodejs.org) 18+ and the Visual Studio C++ Build Tools.
 
 ```powershell
 npm install
-npm run dev        # run in development
-npm run build      # build NSIS + MSI installers
+npm run dev
+npm run build      # src-tauri\target\release\simplecam.exe
 ```
 
-Installers appear in `src-tauri/target/release/bundle/`:
+GitHub Actions (`.github/workflows/build.yml`) builds `SimpleCam.exe` on every push. Publish a release with:
 
-| File | Location |
-| --- | --- |
-| Setup wizard (`.exe`) | `bundle/nsis/` |
-| MSI installer | `bundle/msi/` |
-| Portable exe | `src-tauri/target/release/simplecam.exe` |
-
-Other scripts: `npm run build:nsis`, `npm run build:msi`, and `npm run icons` (regenerates all icon sizes from `app-icon.png`).
-
-## Build on GitHub (CI)
-
-The workflow in `.github/workflows/build.yml` builds on a Windows runner.
-
-1. Push this project to a GitHub repository.
-2. Every push to `main`, every pull request, and manual runs (**Actions > Build SimpleCam > Run workflow**) produce a downloadable artifact named `SimpleCam-windows`.
-3. To publish a release, tag a version:
-
-   ```powershell
-   git tag v0.3.0
-   git push origin v0.3.0
-   ```
-
-   The workflow builds and attaches the installers to a new GitHub Release automatically.
-
-Keep the version in `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json` in sync when releasing.
-
-## Project structure
-
+```powershell
+git tag v2.0.0
+git push origin v2.0.0
 ```
-SimpleCam/
-├─ package.json              npm scripts + Tauri CLI
-├─ app-icon.png              source icon (npm run icons)
-├─ LICENSE
-├─ ui/                       frontend (plain HTML / CSS / JS, no bundler)
-│  ├─ index.html
-│  ├─ style.css
-│  ├─ main.js
-│  └─ logo.png
-├─ src-tauri/
-│  ├─ Cargo.toml
-│  ├─ tauri.conf.json        app + installer (NSIS / MSI) configuration
-│  ├─ capabilities/default.json
-│  ├─ icons/
-│  └─ src/main.rs            capture, encoder, commands, tray, hotkey
-└─ .github/workflows/build.yml
-```
+
+## Not included yet
+
+- GPU video pipeline (lower CPU at 4K / 60 fps)
+- Recording audio from a single application only
+- AV1 video (the encoder library used here does not offer it)
 
 ## Troubleshooting
 
-- **Yellow border around the screen:** enable/disable it with "Show yellow capture border" (Windows 11 can hide it; Windows 10 may always show it).
-- **Black video when capturing a window:** some protected or hardware-overlay apps (DRM video, some games in exclusive fullscreen) cannot be captured. Use borderless windowed mode.
-- **F9 does nothing:** another app may already own that key.
-- **No audio:** audio capture is not implemented yet (see roadmap).
-
-## Roadmap
-
-- System audio and microphone capture (WASAPI)
-- Pause / resume
-- Region capture
-- Configurable hotkey
+- **Black window video:** protected content (DRM) and exclusive-fullscreen games cannot be captured. Use borderless windowed mode.
+- **Webcam frozen:** keep SimpleCam visible while recording (not minimized), and allow camera access when asked.
+- **Pressed keys overlay:** it shows everything you type, including passwords. Leave it off when entering secrets.
+- **A shortcut does nothing:** another program uses that combination. Change it in Settings.
+- **Something broke:** About, then Open log file, and send the log.
 
 ## License
 

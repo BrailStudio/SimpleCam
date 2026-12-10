@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="black">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,82 +7,229 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header>
-    <img src="logo.png" alt="" class="logo" />
-    <h1>SimpleCam</h1>
-    <span class="kbd" title="Global hotkey">F9</span>
-  </header>
+<div class="app">
+  <aside class="rail">
+    <img src="logo.png" alt="SimpleCam" class="rail-logo" />
+    <button class="nav on" data-page="record" title="Record"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" class="fill"/></svg></button>
+    <button class="nav" data-page="library" title="Library"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M9 5v14"/></svg></button>
+    <button class="nav" data-page="settings" title="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+    <span class="grow"></span>
+    <button class="nav" data-page="about" title="About"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8v.1"/></svg></button>
+  </aside>
 
-  <main>
-    <div class="seg" id="seg">
-      <button data-source="screen">Screen</button>
-      <button data-source="window">Window</button>
+  <!-- ============ RECORD ============ -->
+  <section class="page" id="page-record">
+    <header class="ph"><h1>Record</h1><span id="badge" class="badge">Ready</span></header>
+
+    <div class="seg" id="modes">
+      <button data-mode="screen">Monitor</button><button data-mode="window">Window</button><button data-mode="region">Region</button>
     </div>
 
-    <div id="row-monitor"><select id="monitor" data-key="monitor" data-type="int"></select></div>
-    <div id="row-window" class="inline">
-      <select id="window" data-key="window"></select>
-      <button id="refresh" class="ghost" title="Refresh window list">&#8635;</button>
+    <div class="src" id="r-monitor"><select id="monitor" data-key="monitor" data-type="int"></select></div>
+    <div class="src" id="r-window"><select id="window" data-key="window"></select><button id="refresh" class="btn" title="Refresh">&#8635;</button></div>
+    <div class="src" id="r-region">
+      <div class="xywh">
+        <label>X<input type="number" min="0" data-key="regionX" data-type="int" /></label>
+        <label>Y<input type="number" min="0" data-key="regionY" data-type="int" /></label>
+        <label>W<input type="number" min="2" data-key="regionW" data-type="int" /></label>
+        <label>H<input type="number" min="2" data-key="regionH" data-type="int" /></label>
+        <button id="pick" class="btn">Select area</button>
+      </div>
+      <div class="chips" id="region-chips"></div>
     </div>
 
-    <div class="two">
-      <select id="res" data-key="res" data-type="int"></select>
-      <select id="fps" data-key="fps" data-type="int"></select>
+    <div class="stage">
+      <button id="btn-rec" class="ring" aria-label="Record"><span></span></button>
+      <div id="timer" class="timer">00:00:00</div>
+      <div id="hint" class="muted">Press the button or Ctrl+F9</div>
+      <div class="meter" id="meter"><i></i></div>
     </div>
 
-    <div class="rec-wrap">
-      <button id="rec" class="rec" aria-label="Start or stop recording"><span></span></button>
-      <div id="timer" class="timer">Ready</div>
-      <div id="preview" class="preview"></div>
+    <div class="actions">
+      <button id="btn-pause" class="btn">Pause</button>
+      <button id="btn-stop" class="btn">Stop</button>
+      <button id="btn-shot" class="btn">Screenshot</button>
+      <button id="btn-mutemic" class="btn">Mute mic</button>
+      <button id="btn-mutesys" class="btn">Mute system</button>
     </div>
 
-    <details>
-      <summary>More settings</summary>
-      <div class="more">
-        <div class="row"><label for="codec">Codec</label>
-          <select id="codec" data-key="codec">
-            <option value="h264">H.264 (compatible)</option>
-            <option value="hevc">HEVC (smaller files)</option>
-          </select></div>
-        <div class="row"><label for="quality">Quality</label>
-          <div class="inline">
-            <select id="quality" data-key="quality">
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-            </select>
-            <label class="check"><input type="checkbox" id="custom" data-key="custom" data-type="bool" /> Custom</label>
-          </div></div>
-        <div class="row" id="row-mbps"><label for="mbps">Bitrate</label>
-          <div class="inline"><input type="range" id="mbps" min="0.5" max="100" step="0.5" data-key="mbps" data-type="float" /><b id="mbps-val"></b></div></div>
-        <div class="row"><label for="countdown">Countdown</label>
-          <select id="countdown" data-key="countdown" data-type="int">
-            <option value="0">Off</option>
-            <option value="1">3 seconds</option>
-            <option value="2">5 seconds</option>
-            <option value="3">10 seconds</option>
-          </select></div>
-        <div class="row"><label for="folder">Save to</label>
-          <div class="inline"><input type="text" id="folder" data-key="folder" spellcheck="false" />
-            <button id="browse" class="ghost">Browse</button></div></div>
-        <div class="checks">
-          <label class="check"><input type="checkbox" data-key="cursor" data-type="bool" /> Show cursor</label>
-          <label class="check"><input type="checkbox" data-key="border" data-type="bool" /> Capture border</label>
-          <label class="check"><input type="checkbox" data-key="minimize" data-type="bool" /> Minimize while recording</label>
-          <label class="check"><input type="checkbox" data-key="onTop" data-type="bool" data-free="1" /> Keep on top</label>
-          <label class="check wide" title="Turn off only if you have a fast GPU and the video looks correct"><input type="checkbox" data-key="compat" data-type="bool" /> Smooth mode (recommended, fixes green video)</label>
+    <div class="quick">
+      <label>Profile<select id="profile"></select></label>
+      <label>Resolution<select id="res" data-key="res" data-type="int"></select></label>
+      <label>FPS<select id="fps" data-key="fps" data-type="int"></select></label>
+      <label class="sw"><input type="checkbox" data-key="audioMic" data-type="bool" /> Mic</label>
+      <label class="sw"><input type="checkbox" data-key="audioSystem" data-type="bool" /> System sound</label>
+    </div>
+    <p id="summary" class="muted center"></p>
+    <p id="status" class="muted center"></p>
+  </section>
+
+  <!-- ============ LIBRARY ============ -->
+  <section class="page" id="page-library" hidden>
+    <header class="ph"><h1>Library</h1><span id="lib-count" class="muted"></span></header>
+    <div class="toolbar">
+      <input type="text" id="lib-search" placeholder="Search recordings" />
+      <select id="lib-kind"><option value="all">All</option><option value="video">Videos</option><option value="image">Screenshots</option></select>
+      <select id="lib-sort"><option value="new">Newest</option><option value="old">Oldest</option><option value="big">Largest</option><option value="name">Name</option></select>
+      <button id="lib-refresh" class="btn">Refresh</button>
+      <button id="lib-folder" class="btn">Open folder</button>
+    </div>
+    <div id="lib-list" class="list"></div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section class="page" id="page-settings" hidden>
+    <header class="ph"><h1>Settings</h1><input type="text" id="set-search" placeholder="Search settings" /></header>
+    <div class="cards" id="cards">
+
+      <div class="card wide" data-tags="appearance theme themes accent color scale zoom dark light black gold neon nord material slate earth">
+        <h2>Appearance</h2>
+        <div class="tiles" id="themes"></div>
+        <div class="row"><span>Accent</span><div class="swatches" id="accents"></div></div>
+        <div class="row"><span>UI size</span><select data-key="uiScale" data-type="int"><option value="90">90%</option><option value="100">100%</option><option value="110">110%</option><option value="125">125%</option></select></div>
+      </div>
+
+      <div class="card" data-tags="video resolution fps frame rate codec h264 h265 hevc quality bitrate profile preset">
+        <h2>Video</h2>
+        <div class="row"><span>Codec</span><select data-key="codec"><option value="h264">H.264 / AVC</option><option value="hevc">H.265 / HEVC</option></select></div>
+        <div class="row"><span>Quality</span><select data-key="quality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div>
+        <div class="row"><span>Bitrate (kbit/s)</span><input type="number" min="0" step="100" data-key="bitrate" data-type="int" placeholder="0 = auto" /></div>
+        <label class="chk"><input type="checkbox" data-key="cursor" data-type="bool" /> Show mouse cursor</label>
+        <label class="chk"><input type="checkbox" data-key="border" data-type="bool" /> Show recording border</label>
+        <div class="row"><span>My profiles</span><div class="inline"><button id="prof-save" class="btn">Save current</button><button id="prof-del" class="btn">Delete selected</button></div></div>
+      </div>
+
+      <div class="card" data-tags="audio microphone mic system sound volume aac bitrate mute">
+        <h2>Audio</h2>
+        <div class="row"><span>Microphone</span><select id="mic" data-key="micDevice"></select></div>
+        <div class="row"><span>Mic volume</span><div class="inline"><input type="range" min="0" max="200" step="5" data-key="micGain" data-type="int" /><b id="micGainV"></b></div></div>
+        <div class="row"><span>System volume</span><div class="inline"><input type="range" min="0" max="200" step="5" data-key="sysGain" data-type="int" /><b id="sysGainV"></b></div></div>
+        <div class="row"><span>Audio codec</span><select data-key="audioCodec"><option value="aac">AAC</option><option value="flac">FLAC (experimental)</option></select></div>
+        <div class="row"><span>AAC bitrate</span><select data-key="audioKbps" data-type="int"><option>96</option><option>128</option><option>160</option><option>192</option></select></div>
+      </div>
+
+      <div class="card" data-tags="overlay timestamp caption timer watermark text">
+        <h2>Overlay</h2>
+        <label class="chk"><input type="checkbox" data-key="timestamp" data-type="bool" /> Date and time stamp</label>
+        <label class="chk"><input type="checkbox" data-key="elapsedOverlay" data-type="bool" /> Recording timer</label>
+        <div class="row"><span>Caption</span><input type="text" data-key="caption" maxlength="40" placeholder="A-Z 0-9 - : . / _" /></div>
+        <div class="row"><span>Position</span><select data-key="overlayPos"><option value="tl">Top left</option><option value="tr">Top right</option><option value="bl">Bottom left</option><option value="br">Bottom right</option></select></div>
+        <div class="row"><span>Size</span><select data-key="overlayScale" data-type="int"><option value="1">Small</option><option value="2">Medium</option><option value="3">Large</option></select></div>
+      </div>
+
+      <div class="card" data-tags="output folder name template date subfolder limit length size countdown open finished">
+        <h2>Output</h2>
+        <div class="row"><span>Folder</span><div class="inline"><input type="text" data-key="folder" spellcheck="false" /><button id="browse" class="btn">&hellip;</button></div></div>
+        <div class="row"><span>File name</span><input type="text" data-key="nameTemplate" placeholder="SimpleCam_{date}_{time}" /></div>
+        <p class="muted small">Tokens: {date} {time} {mode} {res} {fps}</p>
+        <label class="chk"><input type="checkbox" data-key="dateFolders" data-type="bool" /> Put each day in its own folder</label>
+        <label class="chk"><input type="checkbox" data-key="openAfter" data-type="bool" /> Play the video when finished</label>
+        <div class="row"><span>Stop after</span><div class="inline"><input type="checkbox" data-key="limitOn" data-type="bool" /><input type="number" min="1" data-key="limitSecs" data-type="int" id="limitSecs" /><span class="muted">seconds</span></div></div>
+        <div class="row"><span>Stop at size</span><div class="inline"><input type="checkbox" data-key="limitMbOn" data-type="bool" /><input type="number" min="1" data-key="limitMb" data-type="int" id="limitMb" /><span class="muted">MB</span></div></div>
+        <div class="chips" id="limit-chips"></div>
+      </div>
+
+      <div class="card" data-tags="behavior countdown minimize tray close sound beep confirm top">
+        <h2>Behavior</h2>
+        <div class="row"><span>Countdown</span><select data-key="countdown" data-type="int"><option value="0">Off</option><option value="1">3 seconds</option><option value="2">5 seconds</option><option value="3">10 seconds</option></select></div>
+        <label class="chk"><input type="checkbox" data-key="minimize" data-type="bool" /> Minimize while recording</label>
+        <label class="chk"><input type="checkbox" data-key="closeToTray" data-type="bool" /> Close button hides to tray</label>
+        <label class="chk"><input type="checkbox" data-key="onTop" data-type="bool" data-free="1" /> Keep SimpleCam on top</label>
+        <label class="chk"><input type="checkbox" data-key="beep" data-type="bool" data-free="1" /> Start and stop sounds</label>
+      </div>
+
+      <div class="card" data-tags="effects cursor highlight click keystrokes keys follow pan">
+        <h2>Effects</h2>
+        <label class="chk"><input type="checkbox" data-key="cursorFx" data-type="bool" /> Highlight the cursor</label>
+        <label class="chk"><input type="checkbox" data-key="clickFx" data-type="bool" /> Show mouse clicks</label>
+        <label class="chk"><input type="checkbox" data-key="followCursor" data-type="bool" /> Region follows the cursor</label>
+        <label class="chk"><input type="checkbox" data-key="showKeys" data-type="bool" /> Show pressed keys</label>
+        <p class="muted small">Cursor effects work for monitor and region capture. "Show pressed keys" displays everything you type, including passwords.</p>
+      </div>
+
+      <div class="card" data-tags="webcam camera overlay face">
+        <h2>Webcam</h2>
+        <label class="chk"><input type="checkbox" data-key="camOn" data-type="bool" /> Show webcam in the video</label>
+        <video id="cam-video" muted playsinline></video>
+        <div class="row"><span>Camera</span><select id="cam-device" data-key="camDevice"><option value="">Default camera</option></select></div>
+        <div class="row"><span>Position</span><select data-key="camPos"><option value="tl">Top left</option><option value="tr">Top right</option><option value="bl">Bottom left</option><option value="br">Bottom right</option></select></div>
+        <div class="row"><span>Size</span><input type="range" min="8" max="50" step="1" data-key="camSize" data-type="int" /></div>
+        <label class="chk"><input type="checkbox" data-key="camMirror" data-type="bool" /> Mirror the picture</label>
+        <p class="muted small">Keep SimpleCam visible (do not minimize) while recording so the camera keeps updating.</p>
+      </div>
+
+      <div class="card" data-tags="watermark logo image png">
+        <h2>Image watermark</h2>
+        <div class="inline wrap"><span id="mark-name" class="muted">No image selected</span><button id="mark-choose" class="btn">Choose PNG</button><button id="mark-clear" class="btn">Clear</button></div>
+        <div class="row"><span>Position</span><select data-key="markPos"><option value="tl">Top left</option><option value="tr">Top right</option><option value="bl">Bottom left</option><option value="br">Bottom right</option></select></div>
+        <div class="row"><span>Size</span><input type="range" min="2" max="60" step="1" data-key="markSize" data-type="int" /></div>
+        <div class="row"><span>Opacity</span><input type="range" min="5" max="100" step="5" data-key="markOpacity" data-type="int" /></div>
+      </div>
+
+      <div class="card" data-tags="schedule timer split parts automatic delay">
+        <h2>Schedule and split</h2>
+        <div class="row"><span>Start in</span><select data-key="schedMin" data-type="int"><option value="0">Right away</option><option value="1">1 minute</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="30">30 minutes</option></select></div>
+        <div class="row"><span>Or start at</span><input type="time" data-key="schedAt" /></div>
+        <label class="chk"><input type="checkbox" data-key="splitOn" data-type="bool" /> Split long recordings into parts</label>
+        <div class="row"><span>Part length</span><div class="inline"><input type="number" min="1" data-key="splitMin" data-type="int" /><span class="muted">minutes</span></div></div>
+        <p class="muted small">The schedule applies once, to the next time you press record.</p>
+      </div>
+
+      <div class="card" data-tags="system startup windows boot disk space free">
+        <h2>System</h2>
+        <label class="chk"><input type="checkbox" data-key="autostart" data-type="bool" data-free="1" /> Start with Windows (minimized)</label>
+        <div class="row"><span>Free space</span><b id="disk-free" class="muted">...</b></div>
+        <div class="row"><span>Stop when below</span><div class="inline"><input type="number" min="0" step="100" data-key="minFreeMb" data-type="int" /><span class="muted">MB free (0 = off)</span></div></div>
+      </div>
+
+      <div class="card" data-tags="shortcuts hotkeys keys keyboard">
+        <h2>Shortcuts</h2>
+        <div class="row"><span>Capture monitor</span><input type="text" data-key="hkMonitor" data-evt="change" spellcheck="false" /></div>
+        <div class="row"><span>Capture window</span><input type="text" data-key="hkWindow" data-evt="change" spellcheck="false" /></div>
+        <div class="row"><span>Capture region</span><input type="text" data-key="hkRegion" data-evt="change" spellcheck="false" /></div>
+        <div class="row"><span>Pause / resume</span><input type="text" data-key="hkPause" data-evt="change" spellcheck="false" /></div>
+        <div class="row"><span>Screenshot</span><input type="text" data-key="hkShot" data-evt="change" spellcheck="false" /></div>
+        <div class="row"><span>Mute mic</span><input type="text" data-key="hkMute" data-evt="change" spellcheck="false" /></div>
+        <p class="muted small">Example: Ctrl+Shift+F9. Press a capture key again to stop.</p>
+      </div>
+
+      <div class="card" data-tags="regions saved area">
+        <h2>Saved regions</h2>
+        <div id="region-list" class="mini"></div>
+        <button id="region-save" class="btn">Save current region</button>
+      </div>
+
+      <div class="card" data-tags="data export import reset defaults backup">
+        <h2>Data</h2>
+        <div class="inline wrap">
+          <button id="exp" class="btn">Copy settings</button>
+          <button id="imp" class="btn">Import from clipboard</button>
+          <button id="defaults" class="btn">Reset to defaults</button>
         </div>
       </div>
-    </details>
+    </div>
+  </section>
 
-    <footer>
-      <button id="open-folder" class="link">Open folder</button>
-      <button id="play-last" class="link" hidden>Show last recording</button>
-    </footer>
-    <p id="status" class="status">Press F9 to start or stop.</p>
-  </main>
+  <!-- ============ ABOUT ============ -->
+  <section class="page" id="page-about" hidden>
+    <header class="ph"><h1>About</h1></header>
+    <div class="about">
+      <img src="logo.png" alt="" class="about-logo" />
+      <h2>SimpleCam <small>2.0</small></h2>
+      <p class="muted">Simple, lightweight, portable screen recorder.</p>
+      <div class="inline wrap center">
+        <button id="upd" class="btn">Check for updates</button>
+        <button id="openlog" class="btn">Open log file</button>
+        <button id="sysinfo" class="btn">Copy system info</button>
+      </div>
+      <p class="muted small">Your settings and log live in the SimpleCam_data folder next to the exe.</p>
+    </div>
+  </section>
+</div>
 
-  <div id="overlay" hidden><span id="overlay-num">3</span></div>
-  <script src="main.js"></script>
+<div id="toasts"></div>
+<div id="modal" hidden><div class="dialog"><h3 id="m-title"></h3><p id="m-msg" class="muted"></p><input type="text" id="m-input" hidden /><div class="inline end"><button id="m-cancel" class="btn">Cancel</button><button id="m-ok" class="btn primary">OK</button></div></div></div>
+<div id="overlay" hidden><span id="overlay-num">3</span></div>
+<script src="main.js"></script>
 </body>
 </html>
