@@ -1042,6 +1042,14 @@ fn window_size(w: &Window) -> (u32, u32) {
     }
 }
 
+/// Minimized / hidden windows report a bogus 160x28 rectangle far off screen.
+fn window_usable(w: &Window) -> bool {
+    match w.rect() {
+        Ok(r) => r.left > -30000 && r.top > -30000 && (r.right - r.left) >= 120 && (r.bottom - r.top) >= 80,
+        Err(_) => false,
+    }
+}
+
 fn find_window(title: &str) -> Option<Window> {
     Window::enumerate()
         .unwrap_or_default()
@@ -1059,7 +1067,10 @@ fn monitor_size(index: usize) -> (u32, u32) {
 
 fn source_size(o: &Options) -> (u32, u32) {
     match o.source.as_str() {
-        "window" => find_window(&o.window).map(|w| window_size(&w)).unwrap_or((1920, 1080)),
+        "window" => find_window(&o.window)
+            .filter(|w| window_usable(w))
+            .map(|w| window_size(&w))
+            .unwrap_or((1920, 1080)),
         "region" => (o.region_w.max(2), o.region_h.max(2)),
         _ => monitor_size(o.monitor),
     }
@@ -1266,7 +1277,7 @@ fn list_windows() -> Vec<WindowInfo> {
     let mut v: Vec<WindowInfo> = Window::enumerate()
         .unwrap_or_default()
         .iter()
-        .filter(|w| w.is_valid())
+        .filter(|w| w.is_valid() && window_usable(w))
         .filter_map(|w| {
             let title = w.title().ok()?;
             if title.trim().is_empty() {
@@ -1666,6 +1677,9 @@ async fn take_screenshot(app: AppHandle, opts: Options) -> Result<String, String
 
     let result = if opts.source == "window" {
         let w = find_window(&opts.window).ok_or("Window not found. Refresh the list.")?;
+        if !window_usable(&w) {
+            return Err("That window is minimized or too small. Restore it, then press refresh.".into());
+        }
         launch_shot!(w)
     } else {
         let m = Monitor::enumerate()
@@ -1731,6 +1745,9 @@ async fn start_recording(app: AppHandle, opts: Options, state: State<'_, AppStat
 
     let result = if opts.source == "window" {
         let w = find_window(&opts.window).ok_or("Window not found. Refresh the list.")?;
+        if !window_usable(&w) {
+            return Err("That window is minimized or too small. Restore it, then press refresh.".into());
+        }
         launch!(w)
     } else {
         let m = Monitor::enumerate()
